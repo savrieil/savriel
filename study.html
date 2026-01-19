@@ -1,0 +1,2902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Study Tracker - Track your learning progress with gamified experience">
+    <title>Study Tracker</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ======= VARIABLES ======= */
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #3730a3;
+            --accent-color: #818cf8;
+            --background-color: #0f172a;
+            --surface-color: #1e293b;
+            --card-color: rgba(30, 41, 59, 0.95);
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+            --border-radius: 16px;
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.15);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --gradient-primary: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            --gradient-secondary: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            --gradient-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            --gradient-card: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.95) 100%);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        /* ======= BASE STYLES ======= */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--background-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            transition: var(--transition);
+        }
+
+        /* Loading overlay */
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--background-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--glass-border);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* ======= HEADER ======= */
+        .header {
+            background: var(--gradient-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: var(--shadow-md);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Theme Button */
+        .theme-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* ======= CARD ======= */
+        .card {
+            background: var(--gradient-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+        }
+
+        .card-title i {
+            font-size: 1.2rem;
+            width: 40px;
+            height: 40px;
+            background: rgba(79, 70, 229, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ======= BUTTONS ======= */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 120px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(255,255,255,0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .btn:hover::before {
+            opacity: 1;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--gradient-success);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--gradient-warning);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--gradient-danger);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            min-width: auto;
+        }
+
+        .btn-lg {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+        }
+
+        /* ======= INPUTS ======= */
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--glass-bg);
+            border: 2px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .input-field::placeholder {
+            color: var(--text-muted);
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* ======= STATS GRID ======= */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--gradient-card);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--glass-border);
+            transition: var(--transition);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out;
+            animation-fill-mode: backwards;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0.5rem 0;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* ======= TIMER ======= */
+        .timer-container {
+            text-align: center;
+            padding: 1.5rem 0;
+        }
+
+        #studyTimer {
+            font-size: 4rem;
+            font-weight: 800;
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 1rem 0;
+            letter-spacing: 2px;
+            text-shadow: 0 6px 24px rgba(79, 70, 229, 0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 1.5rem 0;
+        }
+
+        .timer-info {
+            background: var(--glass-bg);
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-top: 1rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        .timer-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .timer-stat:last-child {
+            border-bottom: none;
+        }
+
+        /* ======= CUSTOM QUESTS & MODULES ======= */
+        .quests-grid, .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .quest-card, .module-card {
+            background: var(--gradient-card);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--glass-border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .quest-card:hover, .module-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .quest-card.completed, .module-card.completed {
+            opacity: 0.8;
+            border-color: var(--success-color);
+        }
+
+        .quest-card.completed::before, .module-card.completed::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-success);
+        }
+
+        .quest-icon, .module-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: var(--gradient-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .quest-exp, .module-exp {
+            color: var(--warning-color);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        /* ======= COMPLEX RANK BADGES ======= */
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            margin-right: 10px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .rank-1 { 
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); 
+            color: #000; 
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        .rank-2 { 
+            background: linear-gradient(135deg, #C0C0C0 0%, #A0A0A0 100%); 
+            color: #000;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+        
+        .rank-3 { 
+            background: linear-gradient(135deg, #CD7F32 0%, #A0522D 100%); 
+            color: #000;
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.8); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        /* ======= COMPLEX MEDALS/RANKS ======= */
+        .medal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .medal-card {
+            background: var(--gradient-card);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border: 2px solid transparent;
+            transition: var(--transition);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .medal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, 
+                transparent 30%, 
+                rgba(255,255,255,0.03) 50%, 
+                transparent 70%
+            );
+            z-index: 1;
+        }
+
+        .medal-card.achieved {
+            border-color: var(--primary-color);
+            animation: medalGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes medalGlow {
+            0%, 100% { border-color: var(--primary-color); box-shadow: 0 0 20px rgba(79, 70, 229, 0.3); }
+            50% { border-color: var(--accent-color); box-shadow: 0 0 40px rgba(79, 70, 229, 0.6); }
+        }
+
+        .medal-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            color: white;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            z-index: 2;
+        }
+
+        .medal-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+            position: relative;
+            z-index: 2;
+        }
+
+        .medal-requirement {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ======= LEADERBOARD ======= */
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .leaderboard-table th {
+            background: var(--glass-bg);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 700;
+            color: var(--text-secondary);
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .leaderboard-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+            transition: var(--transition);
+        }
+
+        .leaderboard-table tr:hover td {
+            background: var(--glass-bg);
+        }
+
+        .leaderboard-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .leaderboard-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            margin-right: 10px;
+        }
+
+        /* ======= MODALS ======= */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: var(--gradient-card);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+            position: relative;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+            transform: rotate(90deg);
+        }
+
+        /* ======= THEME CUSTOMIZER ======= */
+        .theme-modal-content {
+            max-width: 700px;
+        }
+
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .theme-option {
+            padding: 1.2rem;
+            border-radius: var(--border-radius);
+            background: var(--glass-bg);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .theme-option:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .theme-option.active {
+            border-color: var(--primary-color);
+            background: rgba(79, 70, 229, 0.15);
+        }
+
+        .theme-preview {
+            width: 100%;
+            height: 60px;
+            border-radius: 8px;
+            margin-bottom: 0.8rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 0.8rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.active {
+            border-color: white;
+            box-shadow: 0 0 0 3px var(--primary-color), var(--shadow-md);
+        }
+
+        /* ======= ANIMATIONS ======= */
+        @keyframes rankUp {
+            0% { transform: scale(1); filter: brightness(1); }
+            25% { transform: scale(1.3); filter: brightness(1.5); }
+            50% { transform: scale(1.1); filter: brightness(1.3); }
+            75% { transform: scale(1.2); filter: brightness(1.4); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+
+        .rank-up-animation {
+            animation: rankUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ======= UTILITY CLASSES ======= */
+        .text-center { text-align: center; }
+        .text-left { text-align: left; }
+        .text-right { text-align: right; }
+        
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .mb-3 { margin-bottom: 1.5rem; }
+        
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .mt-3 { margin-top: 1.5rem; }
+        
+        .d-none { display: none !important; }
+        .d-block { display: block !important; }
+        .d-flex { display: flex; }
+        .d-grid { display: grid; }
+        
+        .align-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-around { justify-content: space-around; }
+        
+        .gap-1 { gap: 0.5rem; }
+        .gap-2 { gap: 1rem; }
+        .gap-3 { gap: 1.5rem; }
+        
+        .w-100 { width: 100%; }
+        
+        .flex-wrap { flex-wrap: wrap; }
+        .flex-column { flex-direction: column; }
+        
+        .text-success { color: var(--success-color); }
+        .text-warning { color: var(--warning-color); }
+        .text-danger { color: var(--danger-color); }
+        .text-info { color: var(--info-color); }
+        .text-primary { color: var(--primary-color); }
+        .text-muted { color: var(--text-muted); }
+        
+        .font-bold { font-weight: 700; }
+        .font-semibold { font-weight: 600; }
+        
+        .rounded { border-radius: var(--border-radius); }
+        
+        .cursor-pointer { cursor: pointer; }
+        .cursor-not-allowed { cursor: not-allowed; }
+        
+        .position-relative { position: relative; }
+        .position-absolute { position: absolute; }
+        
+        .overflow-hidden { overflow: hidden; }
+        
+        .transition-all { transition: var(--transition); }
+
+        /* ======= RESPONSIVE DESIGN ======= */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            #studyTimer {
+                font-size: 3rem;
+            }
+            
+            .timer-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .timer-controls .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .quests-grid,
+            .modules-grid,
+            .medal-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .theme-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .modal-content {
+                padding: 1.5rem;
+                margin: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            #studyTimer {
+                font-size: 2.5rem;
+            }
+            
+            .stat-value {
+                font-size: 2rem;
+            }
+            
+            .modal-content {
+                padding: 1.2rem;
+                margin: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading">
+        <div class="loader"></div>
+        <p class="text-muted mt-2">Loading Study Tracker...</p>
+    </div>
+
+    <!-- Theme Button -->
+    <button class="theme-btn" onclick="showThemeModal()" aria-label="Change theme">
+        <i class="fas fa-palette"></i>
+    </button>
+
+    <div class="container">
+        <!-- Login Section -->
+        <div id="loginSection" class="card">
+            <div class="logo-container">
+                <div class="logo">ST</div>
+                <div>
+                    <h1>Study Tracker</h1>
+                    <p class="subtitle">Track Your Learning Progress with Gamification</p>
+                </div>
+            </div>
+            
+            <div class="text-center mb-3">
+                <p class="text-muted">Customize your study goals and track your progress</p>
+            </div>
+            
+            <form id="loginForm" class="mb-3" onsubmit="event.preventDefault(); login();">
+                <div class="input-group">
+                    <label for="username" class="input-label">
+                        <i class="fas fa-user"></i> Username
+                    </label>
+                    <input type="text" 
+                           id="username" 
+                           class="input-field" 
+                           placeholder="Enter username"
+                           required
+                           minlength="3"
+                           maxlength="20">
+                </div>
+                
+                <div class="input-group">
+                    <label for="password" class="input-label">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <div class="password-container">
+                        <input type="password" 
+                               id="password" 
+                               class="input-field" 
+                               placeholder="Enter password"
+                               required
+                               minlength="6"
+                               maxlength="100">
+                        <button type="button" 
+                                class="toggle-password" 
+                                onclick="togglePasswordVisibility('password')"
+                                aria-label="Show password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-2 justify-center mt-3">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-lg" onclick="showRegisterModal()">
+                        <i class="fas fa-user-plus"></i> Register
+                    </button>
+                </div>
+            </form>
+            
+            <div class="text-center">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="showDemoMode()">
+                    <i class="fas fa-play-circle"></i> Try Demo
+                </button>
+            </div>
+            
+            <p id="loginMessage" class="text-center mt-3 d-none"></p>
+        </div>
+
+        <!-- Dashboard (Hidden by Default) -->
+        <div id="dashboard" class="d-none">
+            <!-- Header -->
+            <div class="header">
+                <div class="d-flex align-center justify-between flex-wrap gap-2">
+                    <div class="d-flex align-center gap-2">
+                        <div class="logo">ST</div>
+                        <div>
+                            <h1>Study Tracker</h1>
+                            <p class="subtitle">Welcome, <span id="welcomeUser" class="font-bold"></span>!</p>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-1 flex-wrap">
+                        <button class="btn btn-outline btn-sm" onclick="showRankModal()">
+                            <i class="fas fa-trophy"></i> <span id="currentRankBadge">Beginner I</span>
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-value" id="totalExp">0</div>
+                    <div class="stat-label">Total EXP</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-value" id="currentRank">Beginner I</div>
+                    <div class="stat-label">Current Rank</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="stat-value" id="streakDays">0</div>
+                    <div class="stat-label">
+                        Day Streak 
+                        <span id="doubleExpBadge" class="d-none text-warning font-bold">(2× EXP)</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <div class="stat-value" id="todayExp">0</div>
+                    <div class="stat-label">Today's EXP</div>
+                </div>
+            </div>
+
+            <!-- Timer Section -->
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-clock"></i> Study Timer</h2>
+                <div class="timer-container">
+                    <div id="studyTimer">00:00:00</div>
+                    
+                    <div class="timer-controls">
+                        <button class="btn btn-success" onclick="startTimer()" id="startBtn">
+                            <i class="fas fa-play"></i> Start
+                        </button>
+                        <button class="btn btn-warning" onclick="pauseTimer()" id="pauseBtn">
+                            <i class="fas fa-pause"></i> Pause
+                        </button>
+                        <button class="btn btn-danger" onclick="resetTimer()" id="resetBtn">
+                            <i class="fas fa-stop"></i> Reset
+                        </button>
+                        <button class="btn btn-primary" onclick="saveSession()" id="saveBtn">
+                            <i class="fas fa-save"></i> Save Session
+                        </button>
+                    </div>
+                    
+                    <div class="timer-info">
+                        <div class="timer-stat">
+                            <span>EXP Rate:</span>
+                            <span class="text-success font-bold" id="expRate">5 EXP/min</span>
+                        </div>
+                        <div class="timer-stat">
+                            <span>Session Goal:</span>
+                            <div class="d-flex align-center gap-1">
+                                <input type="number" 
+                                       id="sessionGoal" 
+                                       value="60" 
+                                       min="1" 
+                                       max="240"
+                                       class="input-field"
+                                       style="width: 80px; padding: 8px; text-align: center;">
+                                <span>minutes</span>
+                            </div>
+                        </div>
+                        <div class="timer-stat">
+                            <span>Session EXP:</span>
+                            <span class="text-warning font-bold" id="sessionExp">0 EXP</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customizable Quests -->
+            <div class="card">
+                <div class="d-flex justify-between align-center mb-2">
+                    <h2 class="card-title"><i class="fas fa-tasks"></i> Custom Study Goals</h2>
+                    <div class="d-flex gap-1">
+                        <button class="btn btn-secondary btn-sm" onclick="addCustomQuest()">
+                            <i class="fas fa-plus"></i> Add Goal
+                        </button>
+                        <button class="btn btn-secondary btn-sm" onclick="resetDailyQuests()">
+                            <i class="fas fa-redo"></i> Reset Daily
+                        </button>
+                    </div>
+                </div>
+                <div id="dailyQuestsContainer" class="quests-grid"></div>
+            </div>
+
+            <!-- Study Modules -->
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-graduation-cap"></i> Study Modules</h2>
+                <div id="modulesContainer" class="modules-grid"></div>
+            </div>
+
+            <!-- Complex Medals/Ranks -->
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-medal"></i> Achievements & Medals</h2>
+                <div id="medalsContainer" class="medal-grid"></div>
+            </div>
+
+            <!-- Leaderboard -->
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-crown"></i> Leaderboard</h2>
+                <div class="table-responsive">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>User</th>
+                                <th>Rank</th>
+                                <th>EXP</th>
+                                <th>Streak</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboardBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Settings -->
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-cog"></i> Settings</h2>
+                <div class="d-flex gap-2 justify-center flex-wrap">
+                    <button class="btn btn-secondary" onclick="exportData()">
+                        <i class="fas fa-download"></i> Export Data
+                    </button>
+                    <button class="btn btn-secondary" onclick="importData()">
+                        <i class="fas fa-upload"></i> Import Data
+                    </button>
+                    <button class="btn btn-danger" onclick="clearLocalData()">
+                        <i class="fas fa-trash"></i> Clear Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center mt-4 mb-3">
+        <div class="container">
+            <p class="text-muted">© 2024 Study Tracker • Customize your learning journey</p>
+        </div>
+    </footer>
+
+    <!-- ======= MODALS ======= -->
+    
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="hideRegisterModal()" aria-label="Close">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <h2 class="modal-title">
+                <i class="fas fa-user-plus"></i> Create Account
+            </h2>
+            
+            <form id="registerForm" onsubmit="event.preventDefault(); register();">
+                <div class="input-group">
+                    <label for="regUsername" class="input-label">Username</label>
+                    <input type="text" 
+                           id="regUsername" 
+                           class="input-field" 
+                           placeholder="Choose username (3-20 chars)"
+                           required
+                           minlength="3"
+                           maxlength="20">
+                </div>
+                
+                <div class="input-group">
+                    <label for="regPassword" class="input-label">Password</label>
+                    <div class="password-container">
+                        <input type="password" 
+                               id="regPassword" 
+                               class="input-field" 
+                               placeholder="Minimum 6 characters"
+                               required
+                               minlength="6"
+                               maxlength="100">
+                        <button type="button" 
+                                class="toggle-password" 
+                                onclick="togglePasswordVisibility('regPassword')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="regConfirmPassword" class="input-label">Confirm Password</label>
+                    <div class="password-container">
+                        <input type="password" 
+                               id="regConfirmPassword" 
+                               class="input-field" 
+                               placeholder="Confirm password"
+                               required>
+                        <button type="button" 
+                                class="toggle-password" 
+                                onclick="togglePasswordVisibility('regConfirmPassword')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-check"></i> Register
+                    </button>
+                    <button type="button" class="btn btn-danger w-100" onclick="hideRegisterModal()">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </form>
+            
+            <p id="registerMessage" class="text-center mt-3"></p>
+        </div>
+    </div>
+
+    <!-- Rank/Medal Modal -->
+    <div id="rankModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="hideRankModal()" aria-label="Close">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <h2 class="modal-title">
+                <i class="fas fa-trophy"></i> Rank Progression
+            </h2>
+            
+            <div class="rank-progress-container glass-effect p-3 rounded mb-3">
+                <div class="d-flex justify-between mb-2">
+                    <span>Your Progress</span>
+                    <span id="rankProgressText" class="font-bold">0 / 80,200 EXP</span>
+                </div>
+                <div class="rank-progress-bar bg-glass rounded-full overflow-hidden">
+                    <div id="rankProgressFill" class="rank-progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div class="rank-list" id="rankList"></div>
+        </div>
+    </div>
+
+    <!-- Add Custom Quest Modal -->
+    <div id="addQuestModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="hideAddQuestModal()" aria-label="Close">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <h2 class="modal-title">
+                <i class="fas fa-plus"></i> Add Custom Study Goal
+            </h2>
+            
+            <form id="addQuestForm" onsubmit="event.preventDefault(); saveCustomQuest();">
+                <div class="input-group">
+                    <label for="questName" class="input-label">Goal Name</label>
+                    <input type="text" 
+                           id="questName" 
+                           class="input-field" 
+                           placeholder="e.g., Complete Math Chapter 5"
+                           required
+                           maxlength="50">
+                </div>
+                
+                <div class="input-group">
+                    <label for="questDescription" class="input-label">Description</label>
+                    <input type="text" 
+                           id="questDescription" 
+                           class="input-field" 
+                           placeholder="e.g., Solve all problems in chapter 5"
+                           required
+                           maxlength="100">
+                </div>
+                
+                <div class="input-group">
+                    <label for="questExp" class="input-label">EXP Reward</label>
+                    <input type="number" 
+                           id="questExp" 
+                           class="input-field" 
+                           placeholder="10"
+                           min="5"
+                           max="100"
+                           value="10"
+                           required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="questIcon" class="input-label">Icon</label>
+                    <select id="questIcon" class="input-field">
+                        <option value="📚">📚 Book</option>
+                        <option value="🧮">🧮 Math</option>
+                        <option value="🔬">🔬 Science</option>
+                        <option value="💻">💻 Programming</option>
+                        <option value="🌐">🌐 Language</option>
+                        <option value="🎨">🎨 Art</option>
+                        <option value="🎵">🎵 Music</option>
+                        <option value="🏃">🏃 Exercise</option>
+                        <option value="🧠">🧠 Mind</option>
+                        <option value="🎯">🎯 Target</option>
+                    </select>
+                </div>
+                
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-save"></i> Save Goal
+                    </button>
+                    <button type="button" class="btn btn-danger w-100" onclick="hideAddQuestModal()">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Theme Customizer Modal -->
+    <div id="themeModal" class="modal">
+        <div class="modal-content theme-modal-content">
+            <button class="modal-close" onclick="hideThemeModal()" aria-label="Close">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <h2 class="modal-title">
+                <i class="fas fa-palette"></i> Theme Customizer
+            </h2>
+            
+            <h3 class="mb-2">Preset Themes</h3>
+            <div class="theme-grid" id="presetThemes"></div>
+            
+            <h3 class="mb-2 mt-4">Custom Colors</h3>
+            <div class="color-picker" id="colorPicker"></div>
+            
+            <h3 class="mb-2 mt-4">Font Style</h3>
+            <div class="d-flex gap-2 flex-wrap" id="fontOptions"></div>
+            
+            <h3 class="mb-2 mt-4">Border Radius</h3>
+            <input type="range" 
+                   id="borderRadiusSlider" 
+                   min="8" 
+                   max="24" 
+                   value="16"
+                   class="w-100 mb-2" 
+                   aria-label="Border radius slider">
+            <div class="d-flex justify-between text-muted">
+                <span>Sharp</span>
+                <span id="borderRadiusValue">16px</span>
+                <span>Round</span>
+            </div>
+            
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary w-100" onclick="saveTheme()">
+                    <i class="fas fa-save"></i> Save Theme
+                </button>
+                <button class="btn btn-danger w-100" onclick="hideThemeModal()">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Quest Modal -->
+    <div id="editQuestModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="hideEditQuestModal()" aria-label="Close">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <h2 class="modal-title">
+                <i class="fas fa-edit"></i> Edit Study Goal
+            </h2>
+            
+            <form id="editQuestForm" onsubmit="event.preventDefault(); updateCustomQuest();">
+                <input type="hidden" id="editQuestId">
+                
+                <div class="input-group">
+                    <label for="editQuestName" class="input-label">Goal Name</label>
+                    <input type="text" 
+                           id="editQuestName" 
+                           class="input-field" 
+                           required
+                           maxlength="50">
+                </div>
+                
+                <div class="input-group">
+                    <label for="editQuestDescription" class="input-label">Description</label>
+                    <input type="text" 
+                           id="editQuestDescription" 
+                           class="input-field" 
+                           required
+                           maxlength="100">
+                </div>
+                
+                <div class="input-group">
+                    <label for="editQuestExp" class="input-label">EXP Reward</label>
+                    <input type="number" 
+                           id="editQuestExp" 
+                           class="input-field" 
+                           min="5"
+                           max="100"
+                           required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="editQuestIcon" class="input-label">Icon</label>
+                    <select id="editQuestIcon" class="input-field">
+                        <option value="📚">📚 Book</option>
+                        <option value="🧮">🧮 Math</option>
+                        <option value="🔬">🔬 Science</option>
+                        <option value="💻">💻 Programming</option>
+                        <option value="🌐">🌐 Language</option>
+                        <option value="🎨">🎨 Art</option>
+                        <option value="🎵">🎵 Music</option>
+                        <option value="🏃">🏃 Exercise</option>
+                        <option value="🧠">🧠 Mind</option>
+                        <option value="🎯">🎯 Target</option>
+                    </select>
+                </div>
+                
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-save"></i> Update
+                    </button>
+                    <button type="button" class="btn btn-danger w-100" onclick="hideEditQuestModal()">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    // =================================================================
+    // STUDY TRACKER - ENHANCED VERSION
+    // Features: Complex Medals, Customizable Quests, Theme Customizer
+    // =================================================================
+
+    // ======= CONFIGURATION =======
+    const CONFIG = {
+        EXP_PER_MINUTE: 5,
+        DOUBLE_EXP_STREAK: 3,
+        PRESET_THEMES: {
+            midnight: {
+                name: "Midnight Blue",
+                primary: "#4f46e5",
+                secondary: "#3730a3",
+                accent: "#818cf8",
+                background: "#0f172a",
+                surface: "#1e293b",
+                card: "rgba(30, 41, 59, 0.95)",
+                textPrimary: "#f1f5f9",
+                textSecondary: "#cbd5e1"
+            },
+            forest: {
+                name: "Forest Green",
+                primary: "#10b981",
+                secondary: "#047857",
+                accent: "#34d399",
+                background: "#064e3b",
+                surface: "#065f46",
+                card: "rgba(6, 95, 70, 0.95)",
+                textPrimary: "#d1fae5",
+                textSecondary: "#a7f3d0"
+            },
+            royal: {
+                name: "Royal Purple",
+                primary: "#8b5cf6",
+                secondary: "#6d28d9",
+                accent: "#a78bfa",
+                background: "#1e1b4b",
+                surface: "#312e81",
+                card: "rgba(49, 46, 129, 0.95)",
+                textPrimary: "#ede9fe",
+                textSecondary: "#ddd6fe"
+            },
+            sunset: {
+                name: "Sunset Orange",
+                primary: "#f97316",
+                secondary: "#ea580c",
+                accent: "#fb923c",
+                background: "#7c2d12",
+                surface: "#9a3412",
+                card: "rgba(154, 52, 18, 0.95)",
+                textPrimary: "#ffedd5",
+                textSecondary: "#fed7aa"
+            },
+            ocean: {
+                name: "Ocean Blue",
+                primary: "#06b6d4",
+                secondary: "#0891b2",
+                accent: "#22d3ee",
+                background: "#164e63",
+                surface: "#155e75",
+                card: "rgba(21, 94, 117, 0.95)",
+                textPrimary: "#cffafe",
+                textSecondary: "#a5f3fc"
+            }
+        },
+        COLOR_OPTIONS: [
+            "#4f46e5", "#10b981", "#8b5cf6", "#f97316", "#06b6d4", "#ec4899",
+            "#84cc16", "#ef4444", "#f59e0b", "#6366f1", "#14b8a6", "#8b5cf6"
+        ],
+        FONT_OPTIONS: [
+            { name: "System", value: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" },
+            { name: "Roboto", value: "'Roboto', 'Segoe UI', sans-serif" },
+            { name: "Open Sans", value: "'Open Sans', sans-serif" },
+            { name: "Arial", value: "Arial, sans-serif" }
+        ]
+    };
+
+    // ======= COMPLEX RANKS & MEDALS =======
+    const EDU_RANKS = [
+        { name: "Beginner I", min: 0, icon: "👶", color: "#94a3b8", description: "Just starting your journey" },
+        { name: "Beginner II", min: 300, icon: "👶", color: "#94a3b8", description: "Getting the hang of it" },
+        { name: "Beginner III", min: 700, icon: "👶", color: "#94a3b8", description: "Foundations are solid" },
+        { name: "Explorer I", min: 1200, icon: "🧭", color: "#10b981", description: "Starting to explore" },
+        { name: "Explorer II", min: 1800, icon: "🧭", color: "#10b981", description: "Discovering new paths" },
+        { name: "Explorer III", min: 2500, icon: "🧭", color: "#10b981", description: "Mapping the territory" },
+        { name: "Thinker I", min: 3300, icon: "🧠", color: "#3b82f6", description: "Developing critical thinking" },
+        { name: "Thinker II", min: 4200, icon: "🧠", color: "#3b82f6", description: "Mastering concepts" },
+        { name: "Thinker III", min: 5200, icon: "🧠", color: "#3b82f6", description: "Analytical mindset" },
+        { name: "Solver I", min: 6300, icon: "🔍", color: "#8b5cf6", description: "Solving complex problems" },
+        { name: "Solver II", min: 7500, icon: "🔍", color: "#8b5cf6", description: "Innovative solutions" },
+        { name: "Solver III", min: 8800, icon: "🔍", color: "#8b5cf6", description: "Expert problem solver" },
+        { name: "Master I", min: 10200, icon: "👑", color: "#FFD700", description: "Reaching mastery" },
+        { name: "Master II", min: 11800, icon: "👑", color: "#FFD700", description: "Advanced expertise" },
+        { name: "Master III", min: 13500, icon: "👑", color: "#FFD700", description: "True mastery achieved" }
+    ];
+
+    const MEDALS = [
+        { id: 1, name: "First Steps", icon: "👣", requirement: "Complete first study session", exp: 100, type: "achievement" },
+        { id: 2, name: "Daily Warrior", icon: "⚔️", requirement: "Study for 7 consecutive days", exp: 500, type: "streak" },
+        { id: 3, name: "Knowledge Seeker", icon: "📚", requirement: "Complete 50 quests", exp: 1000, type: "quest" },
+        { id: 4, name: "Time Master", icon: "⏰", requirement: "Study for 100 hours total", exp: 2000, type: "time" },
+        { id: 5, name: "Module Master", icon: "🎓", requirement: "Complete all modules", exp: 1500, type: "module" },
+        { id: 6, name: "Speed Learner", icon: "⚡", requirement: "Earn 5000 EXP in one week", exp: 2500, type: "exp" },
+        { id: 7, name: "Consistency King", icon: "👑", requirement: "30-day streak", exp: 3000, type: "streak" },
+        { id: 8, name: "Expert Researcher", icon: "🔬", requirement: "Research 20 topics", exp: 1200, type: "quest" }
+    ];
+
+    // ======= GLOBAL VARIABLES =======
+    let currentUser = null;
+    let users = {};
+    let userData = null;
+    let timerInterval = null;
+    let timerSeconds = 0;
+    let timerRunning = false;
+    let sessionExp = 0;
+    let today = new Date().toDateString();
+    let currentTheme = {};
+
+    // ======= INITIALIZATION =======
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Study Tracker Enhanced Loading...');
+        
+        // Hide loading screen after a short delay
+        setTimeout(() => {
+            hideLoadingScreen();
+        }, 800);
+        
+        // Load users data
+        loadUsersData();
+        
+        // Apply saved theme
+        applySavedTheme();
+        
+        // Setup event listeners
+        setupEventListeners();
+    });
+
+    function hideLoadingScreen() {
+        const loading = document.getElementById('loading');
+        if (loading) {
+            loading.style.opacity = '0';
+            setTimeout(() => {
+                loading.style.display = 'none';
+            }, 300);
+        }
+    }
+
+    // ======= THEME SYSTEM =======
+    function applySavedTheme() {
+        try {
+            const savedTheme = localStorage.getItem('studyTrackerTheme');
+            if (savedTheme) {
+                currentTheme = JSON.parse(savedTheme);
+                applyTheme(currentTheme);
+            } else {
+                currentTheme = {
+                    preset: 'midnight',
+                    customColors: {},
+                    font: CONFIG.FONT_OPTIONS[0].value,
+                    borderRadius: "16px"
+                };
+                applyTheme(currentTheme);
+            }
+        } catch (error) {
+            console.error('Error loading theme:', error);
+            applyDefaultTheme();
+        }
+    }
+
+    function applyDefaultTheme() {
+        currentTheme = {
+            preset: 'midnight',
+            customColors: {},
+            font: CONFIG.FONT_OPTIONS[0].value,
+            borderRadius: "16px"
+        };
+        applyTheme(currentTheme);
+    }
+
+    function applyTheme(theme) {
+        const root = document.documentElement;
+        
+        if (theme.preset && CONFIG.PRESET_THEMES[theme.preset]) {
+            const preset = CONFIG.PRESET_THEMES[theme.preset];
+            Object.entries(preset).forEach(([key, value]) => {
+                if (key !== 'name') {
+                    const varName = key.replace(/([A-Z])/g, '-$1').toLowerCase();
+                    root.style.setProperty(`--${varName}`, value);
+                }
+            });
+        }
+        
+        Object.entries(theme.customColors || {}).forEach(([key, value]) => {
+            const varName = key.replace(/([A-Z])/g, '-$1').toLowerCase();
+            root.style.setProperty(`--${varName}`, value);
+        });
+        
+        if (theme.font) {
+            root.style.setProperty('--font-family', theme.font);
+        }
+        
+        if (theme.borderRadius) {
+            root.style.setProperty('--border-radius', theme.borderRadius);
+        }
+    }
+
+    function showThemeModal() {
+        showModal('themeModal');
+        loadThemeModal();
+    }
+
+    function hideThemeModal() {
+        hideModal('themeModal');
+    }
+
+    function loadThemeModal() {
+        // Preset themes
+        const presetContainer = document.getElementById('presetThemes');
+        presetContainer.innerHTML = '';
+        Object.entries(CONFIG.PRESET_THEMES).forEach(([id, theme]) => {
+            const themeEl = document.createElement('div');
+            themeEl.className = `theme-option ${currentTheme.preset === id ? 'active' : ''}`;
+            themeEl.onclick = () => selectPresetTheme(id);
+            themeEl.innerHTML = `
+                <div class="theme-preview" style="background: linear-gradient(135deg, ${theme.primary}, ${theme.secondary})"></div>
+                <div class="font-semibold">${theme.name}</div>
+            `;
+            presetContainer.appendChild(themeEl);
+        });
+        
+        // Color options
+        const colorContainer = document.getElementById('colorPicker');
+        colorContainer.innerHTML = '';
+        CONFIG.COLOR_OPTIONS.forEach(color => {
+            const colorEl = document.createElement('div');
+            colorEl.className = 'color-option';
+            colorEl.style.background = color;
+            colorEl.onclick = () => selectCustomColor(color);
+            colorContainer.appendChild(colorEl);
+        });
+        
+        // Font options
+        const fontContainer = document.getElementById('fontOptions');
+        fontContainer.innerHTML = '';
+        CONFIG.FONT_OPTIONS.forEach(font => {
+            const fontEl = document.createElement('button');
+            fontEl.type = 'button';
+            fontEl.className = `btn btn-secondary ${currentTheme.font === font.value ? 'active' : ''}`;
+            fontEl.style.fontFamily = font.value;
+            fontEl.onclick = () => {
+                currentTheme.font = font.value;
+                applyTheme(currentTheme);
+                document.querySelectorAll('#fontOptions .btn').forEach(el => el.classList.remove('active'));
+                fontEl.classList.add('active');
+            };
+            fontEl.textContent = font.name;
+            fontContainer.appendChild(fontEl);
+        });
+        
+        // Border radius slider
+        const slider = document.getElementById('borderRadiusSlider');
+        const valueDisplay = document.getElementById('borderRadiusValue');
+        if (slider && valueDisplay) {
+            slider.value = parseInt(currentTheme.borderRadius) || 16;
+            valueDisplay.textContent = slider.value + 'px';
+            
+            slider.oninput = function() {
+                valueDisplay.textContent = this.value + 'px';
+                document.documentElement.style.setProperty('--border-radius', this.value + 'px');
+            };
+        }
+    }
+
+    function selectPresetTheme(presetId) {
+        currentTheme.preset = presetId;
+        currentTheme.customColors = {};
+        applyTheme(currentTheme);
+        document.querySelectorAll('.theme-option').forEach(el => el.classList.remove('active'));
+        event.target.closest('.theme-option').classList.add('active');
+    }
+
+    function selectCustomColor(color) {
+        if (!currentTheme.customColors) currentTheme.customColors = {};
+        currentTheme.customColors.primary = color;
+        currentTheme.customColors.secondary = color.replace(/[0-9a-f]{2}$/, '80');
+        currentTheme.preset = null;
+        applyTheme(currentTheme);
+    }
+
+    function saveTheme() {
+        try {
+            const slider = document.getElementById('borderRadiusSlider');
+            if (slider) {
+                currentTheme.borderRadius = slider.value + 'px';
+            }
+            
+            localStorage.setItem('studyTrackerTheme', JSON.stringify(currentTheme));
+            showMessage('Theme saved successfully!', 'success');
+            hideThemeModal();
+        } catch (error) {
+            console.error('Error saving theme:', error);
+            showMessage('Error saving theme', 'error');
+        }
+    }
+
+    // ======= DATA MANAGEMENT =======
+    function loadUsersData() {
+        try {
+            const saved = localStorage.getItem('studyTrackerUsers');
+            users = saved ? JSON.parse(saved) : {};
+            console.log(`Loaded ${Object.keys(users).length} users`);
+        } catch (error) {
+            console.error('Error loading users:', error);
+            users = {};
+        }
+    }
+
+    function saveUsersData() {
+        if (!currentUser || !userData) return false;
+        
+        try {
+            users[currentUser] = userData;
+            localStorage.setItem('studyTrackerUsers', JSON.stringify(users));
+            return true;
+        } catch (error) {
+            console.error('Error saving users:', error);
+            return false;
+        }
+    }
+
+    // ======= LOGIN/REGISTER =======
+    async function login() {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        
+        if (!username || !password) {
+            showMessage('Please enter username and password', 'error');
+            return;
+        }
+        
+        if (username.length < 3 || username.length > 20) {
+            showMessage('Username must be 3-20 characters', 'error');
+            return;
+        }
+        
+        if (users[username]) {
+            // Simple password check (for demo purposes)
+            if (password === users[username].password) {
+                currentUser = username;
+                userData = users[username];
+                initializeUserSession();
+                showMessage('Login successful!', 'success');
+            } else {
+                showMessage('Invalid password', 'error');
+            }
+        } else {
+            showMessage('User not found', 'error');
+        }
+    }
+
+    async function register() {
+        const username = document.getElementById('regUsername').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const confirmPassword = document.getElementById('regConfirmPassword').value;
+        
+        if (!username || !password || !confirmPassword) {
+            showMessage('Please fill all fields', 'error', 'registerMessage');
+            return;
+        }
+        
+        if (username.length < 3 || username.length > 20) {
+            showMessage('Username must be 3-20 characters', 'error', 'registerMessage');
+            return;
+        }
+        
+        if (password.length < 6) {
+            showMessage('Password must be at least 6 characters', 'error', 'registerMessage');
+            return;
+        }
+        
+        if (password !== confirmPassword) {
+            showMessage('Passwords do not match', 'error', 'registerMessage');
+            return;
+        }
+        
+        if (users[username]) {
+            showMessage('Username already exists', 'error', 'registerMessage');
+            return;
+        }
+        
+        // Create new user
+        users[username] = {
+            password: password,
+            exp: 0,
+            streak: 0,
+            rank: 'Beginner I',
+            customQuests: [], // Array for user-defined quests
+            modules: getDefaultModules(),
+            sessions: [],
+            dailyData: {
+                date: today,
+                exp: 0,
+                questsUsed: [],
+                modulesUsed: []
+            },
+            medalsEarned: [], // Track earned medals
+            createdAt: Date.now(),
+            lastLogin: Date.now()
+        };
+        
+        saveUsersData();
+        currentUser = username;
+        userData = users[username];
+        initializeUserSession();
+        
+        showMessage('Account created successfully!', 'success');
+        hideRegisterModal();
+    }
+
+    function showDemoMode() {
+        const demoUsername = 'demo_user_' + Math.random().toString(36).substr(2, 5);
+        
+        users[demoUsername] = {
+            password: 'demo123',
+            exp: 1500,
+            streak: 5,
+            rank: 'Explorer I',
+            customQuests: [
+                { id: Date.now(), name: "Learn React Hooks", description: "Complete React hooks tutorial", exp: 20, icon: "💻", used: false },
+                { id: Date.now() + 1, name: "Read Physics Chapter", description: "Read chapter on quantum mechanics", exp: 15, icon: "🔬", used: false }
+            ],
+            modules: getDefaultModules(),
+            sessions: [],
+            dailyData: {
+                date: today,
+                exp: 0,
+                questsUsed: [],
+                modulesUsed: []
+            },
+            medalsEarned: [1, 2, 5], // Demo user has some medals
+            createdAt: Date.now(),
+            lastLogin: Date.now()
+        };
+        
+        currentUser = demoUsername;
+        userData = users[demoUsername];
+        initializeUserSession();
+        
+        showMessage('Demo mode activated!', 'info');
+    }
+
+    function logout() {
+        if (confirm('Are you sure you want to logout?')) {
+            saveTimerState();
+            currentUser = null;
+            userData = null;
+            clearInterval(timerInterval);
+            timerRunning = false;
+            
+            document.getElementById('dashboard').classList.add('d-none');
+            document.getElementById('loginSection').classList.remove('d-none');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            
+            showMessage('Logged out successfully', 'success');
+        }
+    }
+
+    // ======= USER SESSION =======
+    function initializeUserSession() {
+        // Reset daily data if new day
+        if (userData.dailyData.date !== today) {
+            resetDailyData();
+        }
+        
+        updateStreak();
+        checkMedals();
+        
+        document.getElementById('welcomeUser').textContent = currentUser;
+        document.getElementById('loginSection').classList.add('d-none');
+        document.getElementById('dashboard').classList.remove('d-none');
+        
+        updateUserStats();
+        loadCustomQuests();
+        loadModules();
+        loadMedals();
+        renderLeaderboard();
+        
+        userData.lastLogin = Date.now();
+        loadTimerState();
+    }
+
+    function resetDailyData() {
+        userData.dailyData = {
+            date: today,
+            exp: 0,
+            questsUsed: [],
+            modulesUsed: []
+        };
+        
+        if (userData.customQuests) {
+            userData.customQuests.forEach(quest => quest.used = false);
+        }
+        if (userData.modules) {
+            userData.modules.forEach(module => module.used = false);
+        }
+        
+        saveUsersData();
+    }
+
+    function updateStreak() {
+        const lastLogin = userData.lastLogin ? new Date(userData.lastLogin) : null;
+        const now = new Date();
+        const yesterday = new Date(now);
+        yesterday.setDate(yesterday.getDate() - 1);
+        
+        if (!lastLogin) {
+            userData.streak = 1;
+        } else if (lastLogin.toDateString() === yesterday.toDateString()) {
+            userData.streak++;
+        } else if (lastLogin.toDateString() !== now.toDateString()) {
+            userData.streak = 1;
+        }
+        
+        userData.lastLogin = Date.now();
+    }
+
+    // ======= CUSTOMIZABLE QUESTS =======
+    function addCustomQuest() {
+        showModal('addQuestModal');
+    }
+
+    function hideAddQuestModal() {
+        hideModal('addQuestModal');
+        document.getElementById('questName').value = '';
+        document.getElementById('questDescription').value = '';
+        document.getElementById('questExp').value = '10';
+        document.getElementById('questIcon').value = '📚';
+    }
+
+    function saveCustomQuest() {
+        const name = document.getElementById('questName').value.trim();
+        const description = document.getElementById('questDescription').value.trim();
+        const exp = parseInt(document.getElementById('questExp').value);
+        const icon = document.getElementById('questIcon').value;
+        
+        if (!name || !description) {
+            showMessage('Please fill all fields', 'error');
+            return;
+        }
+        
+        if (!userData.customQuests) {
+            userData.customQuests = [];
+        }
+        
+        const newQuest = {
+            id: Date.now(),
+            name: name,
+            description: description,
+            exp: exp,
+            icon: icon,
+            used: false
+        };
+        
+        userData.customQuests.push(newQuest);
+        saveUsersData();
+        loadCustomQuests();
+        hideAddQuestModal();
+        showMessage('Custom goal added successfully!', 'success');
+    }
+
+    function editCustomQuest(questId) {
+        const quest = userData.customQuests.find(q => q.id === questId);
+        if (!quest) return;
+        
+        document.getElementById('editQuestId').value = questId;
+        document.getElementById('editQuestName').value = quest.name;
+        document.getElementById('editQuestDescription').value = quest.description;
+        document.getElementById('editQuestExp').value = quest.exp;
+        document.getElementById('editQuestIcon').value = quest.icon;
+        
+        showModal('editQuestModal');
+    }
+
+    function hideEditQuestModal() {
+        hideModal('editQuestModal');
+    }
+
+    function updateCustomQuest() {
+        const questId = parseInt(document.getElementById('editQuestId').value);
+        const name = document.getElementById('editQuestName').value.trim();
+        const description = document.getElementById('editQuestDescription').value.trim();
+        const exp = parseInt(document.getElementById('editQuestExp').value);
+        const icon = document.getElementById('editQuestIcon').value;
+        
+        if (!name || !description) {
+            showMessage('Please fill all fields', 'error');
+            return;
+        }
+        
+        const questIndex = userData.customQuests.findIndex(q => q.id === questId);
+        if (questIndex !== -1) {
+            userData.customQuests[questIndex] = {
+                ...userData.customQuests[questIndex],
+                name: name,
+                description: description,
+                exp: exp,
+                icon: icon
+            };
+            
+            saveUsersData();
+            loadCustomQuests();
+            hideEditQuestModal();
+            showMessage('Goal updated successfully!', 'success');
+        }
+    }
+
+    function deleteCustomQuest(questId) {
+        if (confirm('Are you sure you want to delete this goal?')) {
+            userData.customQuests = userData.customQuests.filter(q => q.id !== questId);
+            saveUsersData();
+            loadCustomQuests();
+            showMessage('Goal deleted', 'success');
+        }
+    }
+
+    function loadCustomQuests() {
+        const container = document.getElementById('dailyQuestsContainer');
+        if (!container) return;
+        
+        container.innerHTML = '';
+        
+        // Ensure customQuests array exists
+        if (!userData.customQuests) {
+            userData.customQuests = [];
+        }
+        
+        // Add default quests if user has none
+        if (userData.customQuests.length === 0) {
+            userData.customQuests = getDefaultQuests();
+        }
+        
+        userData.customQuests.forEach(quest => {
+            const isUsed = quest.used || (userData.dailyData.questsUsed && userData.dailyData.questsUsed.includes(quest.id));
+            const questEl = document.createElement('div');
+            questEl.className = `quest-card ${isUsed ? 'completed' : ''}`;
+            questEl.innerHTML = `
+                <div class="quest-icon">${quest.icon}</div>
+                <h3 class="mb-1 font-bold">${quest.name}</h3>
+                <p class="text-muted mb-2">${quest.description}</p>
+                <div class="d-flex justify-between align-center">
+                    <span class="quest-exp">+${quest.exp} EXP</span>
+                    <div class="d-flex gap-1">
+                        <button class="btn btn-sm ${isUsed ? 'btn-secondary' : 'btn-primary'}" 
+                                onclick="completeQuest(${quest.id})" ${isUsed ? 'disabled' : ''}>
+                            ${isUsed ? '<i class="fas fa-check"></i> Done' : '<i class="fas fa-play"></i> Start'}
+                        </button>
+                        <button class="btn btn-sm btn-secondary" onclick="editCustomQuest(${quest.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteCustomQuest(${quest.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(questEl);
+        });
+    }
+
+    function getDefaultQuests() {
+        return [
+            { id: Date.now(), name: "Complete Reading", description: "Read for 30 minutes", exp: 15, icon: "📚", used: false },
+            { id: Date.now() + 1, name: "Solve Math Problems", description: "Solve 10 math problems", exp: 10, icon: "🧮", used: false },
+            { id: Date.now() + 2, name: "Watch Educational Video", description: "Watch a 20-min video", exp: 10, icon: "🎥", used: false }
+        ];
+    }
+
+    function completeQuest(questId) {
+        if (!currentUser) return;
+        
+        const quest = userData.customQuests.find(q => q.id === questId);
+        if (!quest) return;
+        
+        const isUsed = quest.used || (userData.dailyData.questsUsed && userData.dailyData.questsUsed.includes(questId));
+        if (isUsed) {
+            showMessage('Goal already completed today', 'warning');
+            return;
+        }
+        
+        let expEarned = quest.exp;
+        if (userData.streak >= CONFIG.DOUBLE_EXP_STREAK) {
+            expEarned *= 2;
+        }
+        
+        userData.exp += expEarned;
+        userData.dailyData.exp += expEarned;
+        if (!userData.dailyData.questsUsed) userData.dailyData.questsUsed = [];
+        userData.dailyData.questsUsed.push(questId);
+        quest.used = true;
+        
+        updateRank();
+        checkMedals();
+        saveUsersData();
+        updateUserStats();
+        loadCustomQuests();
+        
+        showMessage(`Goal completed! +${expEarned} EXP`, 'success');
+    }
+
+    function resetDailyQuests() {
+        if (confirm('Reset all daily goals?')) {
+            userData.dailyData.questsUsed = [];
+            userData.dailyData.modulesUsed = [];
+            if (userData.customQuests) {
+                userData.customQuests.forEach(q => q.used = false);
+            }
+            if (userData.modules) {
+                userData.modules.forEach(m => m.used = false);
+            }
+            
+            saveUsersData();
+            loadCustomQuests();
+            loadModules();
+            showMessage('Daily goals reset', 'success');
+        }
+    }
+
+    // ======= STUDY MODULES =======
+    function getDefaultModules() {
+        return [
+            { id: 1, name: "Advanced Mathematics", exp: 30, icon: "∫", description: "Complete advanced math exercises", used: false },
+            { id: 2, name: "Language Learning", exp: 15, icon: "🌐", description: "Practice a new language for 30 mins", used: false },
+            { id: 3, name: "Science Fundamentals", exp: 15, icon: "🔬", description: "Study basic science concepts", used: false },
+            { id: 4, name: "Programming Basics", exp: 20, icon: "💻", description: "Learn programming fundamentals", used: false },
+            { id: 5, name: "History Review", exp: 10, icon: "📜", description: "Review historical events", used: false }
+        ];
+    }
+
+    function loadModules() {
+        const container = document.getElementById('modulesContainer');
+        if (!container) return;
+        
+        container.innerHTML = '';
+        
+        if (!userData.modules) {
+            userData.modules = getDefaultModules();
+        }
+        
+        userData.modules.forEach(module => {
+            const isUsed = module.used || (userData.dailyData.modulesUsed && userData.dailyData.modulesUsed.includes(module.id));
+            const moduleEl = document.createElement('div');
+            moduleEl.className = `module-card ${isUsed ? 'completed' : ''}`;
+            moduleEl.innerHTML = `
+                <div class="module-icon">${module.icon}</div>
+                <h3 class="mb-1 font-bold">${module.name}</h3>
+                <p class="text-muted mb-2">${module.description}</p>
+                <div class="d-flex justify-between align-center">
+                    <span class="module-exp">+${module.exp} EXP</span>
+                    <button class="btn btn-sm ${isUsed ? 'btn-secondary' : 'btn-success'}" 
+                            onclick="completeModule(${module.id})" ${isUsed ? 'disabled' : ''}>
+                        ${isUsed ? '<i class="fas fa-check"></i> Done' : '<i class="fas fa-play"></i> Start'}
+                    </button>
+                </div>
+            `;
+            container.appendChild(moduleEl);
+        });
+    }
+
+    function completeModule(moduleId) {
+        if (!currentUser) return;
+        
+        const module = userData.modules.find(m => m.id === moduleId);
+        if (!module) return;
+        
+        const isUsed = module.used || (userData.dailyData.modulesUsed && userData.dailyData.modulesUsed.includes(moduleId));
+        if (isUsed) {
+            showMessage('Module already completed today', 'warning');
+            return;
+        }
+        
+        let expEarned = module.exp;
+        if (userData.streak >= CONFIG.DOUBLE_EXP_STREAK) {
+            expEarned *= 2;
+        }
+        
+        userData.exp += expEarned;
+        userData.dailyData.exp += expEarned;
+        if (!userData.dailyData.modulesUsed) userData.dailyData.modulesUsed = [];
+        userData.dailyData.modulesUsed.push(moduleId);
+        module.used = true;
+        
+        updateRank();
+        checkMedals();
+        saveUsersData();
+        updateUserStats();
+        loadModules();
+        
+        showMessage(`Module completed! +${expEarned} EXP`, 'success');
+    }
+
+    // ======= COMPLEX MEDALS/RANKS =======
+    function checkMedals() {
+        if (!userData.medalsEarned) userData.medalsEarned = [];
+        
+        MEDALS.forEach(medal => {
+            // Check if medal already earned
+            if (userData.medalsEarned.includes(medal.id)) return;
+            
+            let earned = false;
+            
+            switch(medal.type) {
+                case 'achievement':
+                    if (userData.sessions && userData.sessions.length > 0) {
+                        earned = true;
+                    }
+                    break;
+                case 'streak':
+                    if (userData.streak >= (medal.requirement.includes('7') ? 7 : 30)) {
+                        earned = true;
+                    }
+                    break;
+                case 'quest':
+                    const totalQuests = (userData.customQuests ? userData.customQuests.filter(q => q.used).length : 0);
+                    if (totalQuests >= 50) {
+                        earned = true;
+                    }
+                    break;
+                case 'time':
+                    const totalHours = userData.sessions ? 
+                        userData.sessions.reduce((sum, session) => sum + (session.duration / 3600), 0) : 0;
+                    if (totalHours >= 100) {
+                        earned = true;
+                    }
+                    break;
+                case 'module':
+                    const completedModules = userData.modules ? 
+                        userData.modules.filter(m => m.used).length : 0;
+                    if (completedModules >= 5) {
+                        earned = true;
+                    }
+                    break;
+                case 'exp':
+                    // Check if earned 5000 EXP in last 7 days (simplified)
+                    if (userData.exp >= 5000) {
+                        earned = true;
+                    }
+                    break;
+            }
+            
+            if (earned && !userData.medalsEarned.includes(medal.id)) {
+                userData.medalsEarned.push(medal.id);
+                userData.exp += medal.exp;
+                showMessage(`🎖️ New Medal Unlocked: ${medal.name}! +${medal.exp} EXP`, 'success');
+                updateRank();
+                saveUsersData();
+                updateUserStats();
+                loadMedals();
+            }
+        });
+    }
+
+    function loadMedals() {
+        const container = document.getElementById('medalsContainer');
+        if (!container) return;
+        
+        container.innerHTML = '';
+        
+        MEDALS.forEach(medal => {
+            const isEarned = userData.medalsEarned && userData.medalsEarned.includes(medal.id);
+            const medalEl = document.createElement('div');
+            medalEl.className = `medal-card ${isEarned ? 'achieved' : ''}`;
+            medalEl.innerHTML = `
+                <div class="medal-icon">${medal.icon}</div>
+                <h3 class="medal-title">${medal.name}</h3>
+                <p class="medal-requirement mb-2">${medal.requirement}</p>
+                <div class="d-flex justify-center align-center gap-2">
+                    <span class="text-warning font-bold">+${medal.exp} EXP</span>
+                    ${isEarned ? 
+                        '<span class="text-success"><i class="fas fa-check-circle"></i> Earned</span>' : 
+                        '<span class="text-muted"><i class="fas fa-lock"></i> Locked</span>'
+                    }
+                </div>
+            `;
+            container.appendChild(medalEl);
+        });
+    }
+
+    function showRankModal() {
+        showModal('rankModal');
+        updateRankModal();
+    }
+
+    function hideRankModal() {
+        hideModal('rankModal');
+    }
+
+    function updateRankModal() {
+        const maxExp = EDU_RANKS[EDU_RANKS.length - 1].min;
+        const progress = Math.min((userData.exp / maxExp) * 100, 100);
+        const progressText = document.getElementById('rankProgressText');
+        
+        if (progressText) {
+            progressText.textContent = `${userData.exp.toLocaleString()} / ${maxExp.toLocaleString()} EXP`;
+        }
+        
+        const rankList = document.getElementById('rankList');
+        if (!rankList) return;
+        
+        rankList.innerHTML = '';
+        
+        EDU_RANKS.forEach((rank, index) => {
+            const rankEl = document.createElement('div');
+            const isCurrent = userData.rank === rank.name;
+            const isAchieved = userData.exp >= rank.min;
+            const nextRank = EDU_RANKS[index + 1];
+            const expNeeded = nextRank ? nextRank.min - rank.min : 0;
+            
+            rankEl.className = `rank-item d-flex align-center justify-between p-3 glass-effect rounded ${isCurrent ? 'current' : ''} ${isAchieved && !isCurrent ? 'achieved' : ''} ${!isAchieved ? 'locked' : ''}`;
+            rankEl.innerHTML = `
+                <div class="d-flex align-center gap-3">
+                    <div class="rank-icon-small rounded" style="background: ${rank.color}; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                        ${rank.icon}
+                    </div>
+                    <div>
+                        <div class="font-bold">${rank.name}</div>
+                        <div class="text-muted">${rank.description}</div>
+                        <div class="text-xs mt-1">${rank.min.toLocaleString()} EXP${nextRank ? ` • ${expNeeded.toLocaleString()} to next` : ''}</div>
+                    </div>
+                </div>
+                <div class="btn btn-sm ${isCurrent ? 'btn-primary' : isAchieved ? 'btn-success' : 'btn-secondary'}">
+                    ${isCurrent ? 'Current' : isAchieved ? 'Achieved' : 'Locked'}
+                </div>
+            `;
+            rankList.appendChild(rankEl);
+        });
+    }
+
+    // ======= RANK SYSTEM =======
+    function updateRank() {
+        const previousRank = userData.rank;
+        let currentRank = EDU_RANKS[0];
+        
+        for (const rank of EDU_RANKS) {
+            if (userData.exp >= rank.min) {
+                currentRank = rank;
+            }
+        }
+        
+        userData.rank = currentRank.name;
+        
+        if (previousRank !== currentRank.name) {
+            // Add rank up animation
+            const rankElement = document.getElementById('currentRank');
+            if (rankElement) {
+                rankElement.classList.add('rank-up-animation');
+                setTimeout(() => {
+                    rankElement.classList.remove('rank-up-animation');
+                }, 800);
+            }
+            
+            showMessage(`🎉 Rank Up! You're now ${userData.rank}!`, 'success');
+        }
+    }
+
+    // ======= TIMER SYSTEM =======
+    function startTimer() {
+        if (!timerRunning) {
+            timerRunning = true;
+            timerInterval = setInterval(() => {
+                timerSeconds++;
+                updateTimerDisplay();
+            }, 1000);
+            
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('pauseBtn').disabled = false;
+        }
+    }
+
+    function pauseTimer() {
+        if (timerRunning) {
+            timerRunning = false;
+            clearInterval(timerInterval);
+            saveTimerState();
+            
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+        }
+    }
+
+    function resetTimer() {
+        if (timerRunning) {
+            pauseTimer();
+        }
+        timerSeconds = 0;
+        sessionExp = 0;
+        updateTimerDisplay();
+        if (currentUser) {
+            localStorage.removeItem(`studyTimer_${currentUser}`);
+        }
+        
+        document.getElementById('startBtn').disabled = false;
+        document.getElementById('pauseBtn').disabled = true;
+    }
+
+    function saveSession() {
+        if (!currentUser) return;
+        
+        if (timerSeconds < 60) {
+            showMessage('Session must be at least 1 minute', 'warning');
+            return;
+        }
+        
+        const minutes = Math.floor(timerSeconds / 60);
+        let expEarned = minutes * CONFIG.EXP_PER_MINUTE;
+        
+        if (userData.streak >= CONFIG.DOUBLE_EXP_STREAK) {
+            expEarned *= 2;
+        }
+        
+        userData.exp += expEarned;
+        userData.dailyData.exp += expEarned;
+        
+        if (!userData.sessions) userData.sessions = [];
+        userData.sessions.push({
+            date: new Date().toISOString(),
+            duration: timerSeconds,
+            exp: expEarned,
+            goal: parseInt(document.getElementById('sessionGoal').value) || 60
+        });
+        
+        updateRank();
+        checkMedals();
+        saveUsersData();
+        updateUserStats();
+        resetTimer();
+        
+        showMessage(`Session saved! +${expEarned} EXP earned!`, 'success');
+    }
+
+    function updateTimerDisplay() {
+        const hours = Math.floor(timerSeconds / 3600);
+        const minutes = Math.floor((timerSeconds % 3600) / 60);
+        const seconds = timerSeconds % 60;
+        
+        document.getElementById('studyTimer').textContent = 
+            `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        
+        const minutesSoFar = Math.floor(timerSeconds / 60);
+        sessionExp = minutesSoFar * CONFIG.EXP_PER_MINUTE;
+        if (userData && userData.streak >= CONFIG.DOUBLE_EXP_STREAK) {
+            sessionExp *= 2;
+        }
+        document.getElementById('sessionExp').textContent = `${sessionExp} EXP`;
+        
+        const expRate = userData && userData.streak >= CONFIG.DOUBLE_EXP_STREAK ? 
+            CONFIG.EXP_PER_MINUTE * 2 : CONFIG.EXP_PER_MINUTE;
+        document.getElementById('expRate').textContent = `${expRate} EXP/min`;
+    }
+
+    function loadTimerState() {
+        if (!currentUser) return;
+        
+        try {
+            const saved = localStorage.getItem(`studyTimer_${currentUser}`);
+            if (saved) {
+                const data = JSON.parse(saved);
+                const timeDiff = Math.floor((Date.now() - data.timestamp) / 1000);
+                
+                if (data.running && timeDiff < 3600) {
+                    timerSeconds = data.seconds + timeDiff;
+                    timerRunning = true;
+                    startTimer();
+                    showMessage('Previous timer session restored', 'info');
+                }
+            }
+        } catch (error) {
+            console.error('Error loading timer state:', error);
+        }
+    }
+
+    function saveTimerState() {
+        if (currentUser) {
+            try {
+                localStorage.setItem(`studyTimer_${currentUser}`, JSON.stringify({
+                    running: timerRunning,
+                    seconds: timerSeconds,
+                    timestamp: Date.now()
+                }));
+            } catch (error) {
+                console.error('Error saving timer state:', error);
+            }
+        }
+    }
+
+    // ======= USER STATS =======
+    function updateUserStats() {
+        if (!userData) return;
+        
+        document.getElementById('totalExp').textContent = userData.exp.toLocaleString();
+        document.getElementById('currentRank').textContent = userData.rank;
+        document.getElementById('currentRankBadge').textContent = userData.rank;
+        document.getElementById('streakDays').textContent = userData.streak;
+        document.getElementById('todayExp').textContent = userData.dailyData.exp;
+        
+        const badge = document.getElementById('doubleExpBadge');
+        if (badge) {
+            if (userData.streak >= CONFIG.DOUBLE_EXP_STREAK) {
+                badge.classList.remove('d-none');
+            } else {
+                badge.classList.add('d-none');
+            }
+        }
+        
+        renderLeaderboard();
+    }
+
+    // ======= LEADERBOARD =======
+    function renderLeaderboard() {
+        const body = document.getElementById('leaderboardBody');
+        if (!body) return;
+        
+        body.innerHTML = '';
+        
+        const sortedUsers = Object.entries(users)
+            .map(([name, data]) => ({ 
+                name, 
+                exp: data.exp || 0, 
+                rank: data.rank || 'Beginner I',
+                streak: data.streak || 0
+            }))
+            .sort((a, b) => b.exp - a.exp)
+            .slice(0, 10);
+        
+        sortedUsers.forEach((user, index) => {
+            const row = document.createElement('tr');
+            const isCurrent = user.name === currentUser;
+            
+            row.innerHTML = `
+                <td>
+                    <div class="rank-badge ${index < 3 ? `rank-${index + 1}` : ''}">
+                        ${index + 1}
+                    </div>
+                </td>
+                <td class="${isCurrent ? 'text-success font-bold' : ''}">
+                    <div class="d-flex align-center">
+                        <div class="leaderboard-avatar">
+                            ${user.name.charAt(0).toUpperCase()}
+                        </div>
+                        ${user.name} ${isCurrent ? ' (You)' : ''}
+                    </div>
+                </td>
+                <td>${user.rank}</td>
+                <td>${user.exp.toLocaleString()}</td>
+                <td>${user.streak} days</td>
+            `;
+            
+            if (isCurrent) {
+                row.style.background = 'rgba(16, 185, 129, 0.1)';
+            }
+            
+            body.appendChild(row);
+        });
+    }
+
+    // ======= DATA IMPORT/EXPORT =======
+    function exportData() {
+        if (!currentUser) return;
+        
+        try {
+            const data = {
+                userData: userData,
+                exportDate: new Date().toISOString(),
+                version: '2.0'
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `studytracker_backup_${currentUser}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showMessage('Data exported successfully', 'success');
+        } catch (error) {
+            console.error('Export error:', error);
+            showMessage('Error exporting data', 'error');
+        }
+    }
+
+    function importData() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json';
+        
+        input.onchange = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    if (!importedData.userData) {
+                        showMessage('Invalid backup file', 'error');
+                        return;
+                    }
+                    
+                    if (confirm('Import data? This will overwrite current data.')) {
+                        userData = importedData.userData;
+                        users[currentUser] = userData;
+                        saveUsersData();
+                        initializeUserSession();
+                        showMessage('Data imported successfully', 'success');
+                    }
+                } catch (error) {
+                    console.error('Import error:', error);
+                    showMessage('Invalid backup file', 'error');
+                }
+            };
+            reader.readAsText(file);
+        };
+        input.click();
+    }
+
+    function clearLocalData() {
+        if (confirm('⚠️ WARNING: This will delete ALL your data!\n\nAre you sure?')) {
+            try {
+                localStorage.clear();
+                location.reload();
+            } catch (error) {
+                console.error('Error clearing data:', error);
+                showMessage('Error clearing data', 'error');
+            }
+        }
+    }
+
+    // ======= UTILITY FUNCTIONS =======
+    function showMessage(message, type, targetId = 'loginMessage') {
+        const element = document.getElementById(targetId);
+        if (!element) return;
+        
+        element.textContent = message;
+        element.className = `text-center mt-3 text-${type} d-block`;
+        
+        setTimeout(() => {
+            element.classList.add('d-none');
+        }, 3000);
+    }
+
+    function togglePasswordVisibility(fieldId) {
+        const field = document.getElementById(fieldId);
+        if (!field) return;
+        
+        const icon = field.parentElement.querySelector('i');
+        if (field.type === 'password') {
+            field.type = 'text';
+            icon.className = 'fas fa-eye-slash';
+        } else {
+            field.type = 'password';
+            icon.className = 'fas fa-eye';
+        }
+    }
+
+    function showModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    function hideModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.style.display = 'none';
+            document.body.style.overflow = '';
+        }
+    }
+
+    function showRegisterModal() {
+        showModal('registerModal');
+    }
+
+    function hideRegisterModal() {
+        hideModal('registerModal');
+        document.getElementById('regUsername').value = '';
+        document.getElementById('regPassword').value = '';
+        document.getElementById('regConfirmPassword').value = '';
+        document.getElementById('registerMessage').textContent = '';
+    }
+
+    function setupEventListeners() {
+        // Enter key for login
+        const passwordField = document.getElementById('password');
+        if (passwordField) {
+            passwordField.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') login();
+            });
+        }
+        
+        // Enter key for register
+        const regConfirmField = document.getElementById('regConfirmPassword');
+        if (regConfirmField) {
+            regConfirmField.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') register();
+            });
+        }
+        
+        // Daily reset check
+        setInterval(() => {
+            const newToday = new Date().toDateString();
+            if (newToday !== today && currentUser && userData) {
+                today = newToday;
+                resetDailyData();
+                loadCustomQuests();
+                loadModules();
+                showMessage('New day! Daily progress reset.', 'info');
+            }
+        }, 60000);
+        
+        // Auto-save timer state
+        setInterval(() => {
+            if (currentUser) {
+                saveTimerState();
+            }
+        }, 30000);
+    }
+
+    // ======= GLOBAL FUNCTIONS =======
+    window.login = login;
+    window.register = register;
+    window.logout = logout;
+    window.showRegisterModal = showRegisterModal;
+    window.hideRegisterModal = hideRegisterModal;
+    window.showThemeModal = showThemeModal;
+    window.hideThemeModal = hideThemeModal;
+    window.showRankModal = showRankModal;
+    window.hideRankModal = hideRankModal;
+    window.addCustomQuest = addCustomQuest;
+    window.hideAddQuestModal = hideAddQuestModal;
+    window.editCustomQuest = editCustomQuest;
+    window.hideEditQuestModal = hideEditQuestModal;
+    window.deleteCustomQuest = deleteCustomQuest;
+    window.startTimer = startTimer;
+    window.pauseTimer = pauseTimer;
+    window.resetTimer = resetTimer;
+    window.saveSession = saveSession;
+    window.completeQuest = completeQuest;
+    window.completeModule = completeModule;
+    window.resetDailyQuests = resetDailyQuests;
+    window.exportData = exportData;
+    window.importData = importData;
+    window.clearLocalData = clearLocalData;
+    window.togglePasswordVisibility = togglePasswordVisibility;
+    window.showDemoMode = showDemoMode;
+    </script>
+</body>
+</html>
